@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Fake News Detector</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f8;
+    text-align: center;
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+h2 {
+    color: #333;
+}
+
+textarea {
+    width: 500px;
+    height: 140px;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    display: block;
+    margin: 15px auto;
+}
+
+
+button {
+    padding: 10px 20px;
+    background: #007BFF;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    margin: 10px auto;
+    display: block;
+}
+
+
+button:hover {
+    background: #0056b3;
+}
+
+#result {
+    font-size: 20px;
+    margin-top: 20px;
+    color: green;
+}
+#toggleBtn {
+    background-color: #6f42c1;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+#toggleBtn:hover {
+    background-color: #5936a2;
+}
+.content {
+    flex: 1;
+    text-align: center;
+    padding-top: 20px;
+}
+
+
+.footer {
+    margin-top: auto;
+    color: gray;
+    padding: 10px;
+}
+
+
+</style>
+
+</head>
+<body>
+
+
+<div class="content">
+
+<h2>Fake News Detection AI</h2>
+
+<textarea id="news"
+placeholder="Paste news text here..."></textarea>
+
+<button onclick="checkNews()">Check News</button>
+
+<p id="loading" style="color:blue;"></p>
+
+<h3 id="result"></h3>
+
+<button id="toggleBtn" onclick="toggleHistory()">Show History</button>
+
+<div id="historySection" style="display:none;">
+    <h3>Prediction History</h3>
+    <ul id="history"></ul>
+</div>
+
+</div>
+
+<script>
+function checkNews() {
+    let text = document.getElementById("news").value;
+    document.getElementById("loading").innerText = "Analyzing...";
+
+
+    fetch("http://127.0.0.1:8000/predict?text=" + encodeURIComponent(text), {
+        method: "POST",
+        mode: "cors"
+    })
+    .then(response => response.json())
+    .then(data => {
+    document.getElementById("loading").innerText = "";
+
+    document.getElementById("result").innerText =
+        "Prediction: " + data.prediction +
+        " | Confidence: " + data.confidence + "%";
+
+    // 👉 History Save Code
+    let li = document.createElement("li");
+    li.innerText = text + " -> " + data.prediction;
+    document.getElementById("history").appendChild(li);
+    })
+
+    .catch(error => {
+        console.log(error);
+        alert("API not connected");
+    });
+}
+function toggleHistory() {
+    let section = document.getElementById("historySection");
+    let btn = document.getElementById("toggleBtn");
+
+    if(section.style.display === "none"){
+        section.style.display = "block";
+        btn.innerText = "Close History";
+    }
+    else{
+        section.style.display = "none";
+        btn.innerText = "Show History";
+    }
+}
+
+</script>
+
+<hr>
+<div class="footer">
+    @ 2026 Fake News Detection AI | Built with ML & FastAPI 
+</div>
+
+
+</body>
+</html>
